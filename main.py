@@ -71,5 +71,16 @@ def update_task(task_id : int , updated_task : TaskCreate):
                 return t 
         return {'message' : 'Task not Found'}
 
+
+@app.delete("/tasks/{task_id}")
+def delete_task(task_id : int):
+    for index , task in enumerate(tasks):
+        if task_id == task['id']:
+            deleted_task = task
+            tasks.pop(index)
+            return deleted_task
+    return {'message' : 'Task not Found'}
+
+        
                   
     

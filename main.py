@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -30,12 +30,12 @@ tasks = [
 def root():
     return {"message" : "Hello World"}
 
-@app.get('/health')
+@app.get("/health")
 def health():
-        return { "Status : healthy"}
+    return {"status": "healthy"}
 
 @app.get('/tasks')
-def get_tasks():
+def show_tasks():
       return tasks
 
 @app.get("/tasks/{task_id}")
@@ -45,17 +45,15 @@ def get_tasks(task_id : int ):
             if task["id"] == task_id :
                   return task
         
-        
-
-        return {"message": "Task not found"}
+        raise HTTPException(status_code=404, detail="Task not found")
             
 
 @app.post("/tasks")
 def create_task(task : TaskCreate):
-    id = len(tasks) + 1
+    new_id = len(tasks) + 1
 
     new_task = {
-        "id" : id,
+        "id" : new_id,
         "title" : task.title,
         "completed" : task.completed
     }
@@ -69,7 +67,8 @@ def update_task(task_id : int , updated_task : TaskCreate):
                 t['title'] = updated_task.title
                 t['completed'] = updated_task.completed
                 return t 
-        return {'message' : 'Task not Found'}
+            
+        raise HTTPException(status_code=404, detail="Task not found")
 
 
 @app.delete("/tasks/{task_id}")
@@ -79,7 +78,7 @@ def delete_task(task_id : int):
             deleted_task = task
             tasks.pop(index)
             return deleted_task
-    return {'message' : 'Task not Found'}
+    raise HTTPException(status_code=404, detail="Task not found")
 
         
                   

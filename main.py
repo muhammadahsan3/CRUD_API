@@ -61,4 +61,15 @@ def create_task(task : TaskCreate):
     }
     tasks.append(new_task)
     return new_task
+
+@app.put("/tasks/{task_id}")
+def update_task(task_id : int , updated_task : TaskCreate):
+        for t in tasks:
+            if t['id'] == task_id:
+                t['title'] = updated_task.title
+                t['completed'] = updated_task.completed
+                return t 
+        return {'message' : 'Task not Found'}
+
+                  
     

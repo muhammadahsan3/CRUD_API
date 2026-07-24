@@ -1,7 +1,12 @@
 from fastapi import FastAPI
-
+from pydantic import BaseModel
 
 app = FastAPI()
+
+class TaskCreate(BaseModel):
+      title: str
+      completed: bool = False
+
 
 tasks = [
       {
@@ -45,4 +50,15 @@ def get_tasks(task_id : int ):
         return {"message": "Task not found"}
             
 
-        
+@app.post("/tasks")
+def create_task(task : TaskCreate):
+    id = len(tasks) + 1
+
+    new_task = {
+        "id" : id,
+        "title" : task.title,
+        "completed" : task.completed
+    }
+    tasks.append(new_task)
+    return new_task
+    
